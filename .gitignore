@@ -1,0 +1,9 @@
+.venv/
+.model-cache/
+__pycache__/
+*.py[cod]
+*.log
+.requirements-installed
+.env
+.env.*
+!.env.example
