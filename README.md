@@ -11,6 +11,16 @@ app_port: 7860
 
 A local video transcription app. Upload a video/audio file or provide a public Instagram Reel/video post URL. Transcription runs on your computer with Whisper; no OpenAI API key or transcription service account is required. Transcripts can be copied or downloaded as a text file.
 
+## Deploy online for free with Streamlit Community Cloud
+
+This repository includes `streamlit_app.py` as a hosted version. It uses the smaller Whisper `tiny` model to fit free-host memory limits; the local Windows app continues to use `base` by default.
+
+1. Sign in or create an account at [Streamlit Community Cloud](https://share.streamlit.io/) and connect your GitHub account.
+2. Choose **Create app**, select `codexShivam30/stillword-transcriber`, branch `main`, and entrypoint `streamlit_app.py`.
+3. Choose Python 3.11 if the setup page asks for a Python version, then deploy. Set the app visibility to public so anyone with its link can use it.
+
+Community Cloud is free and can sleep after 12 hours without traffic. Its available CPU and memory vary by app, so transcription may be slow or hit resource limits on long videos. The hosted uploader accepts files up to 25 MB. Instagram links work only when Instagram allows the hosted server to retrieve the public post. See [Community Cloud limits](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app#app-resources-and-limits).
+
 ## Requirements
 
 - Python 3.10 or later

@@ -35,6 +35,7 @@ av.open = _compatible_av_open
 MAX_UPLOAD_MB = max(1, int(os.getenv("STILLWORD_MAX_UPLOAD_MB", "200")))
 MAX_UPLOAD = MAX_UPLOAD_MB * 1024 * 1024
 ALLOWED_LANGUAGES = {"en", "hi", "es", "fr", "de", "pt", "ja", "ko", "zh", "ar", "it", "ru"}
+MODEL_SIZE = os.getenv("STILLWORD_MODEL_SIZE", "base")
 logger = logging.getLogger("stillword")
 app = FastAPI(title="Stillword Transcription")
 
@@ -75,11 +76,11 @@ def download_instagram(url: str, destination: Path) -> Path:
 def get_model() -> WhisperModel:
     # The model is downloaded once on first use, then cached on this computer.
     try:
-        return WhisperModel("base", device="cpu", compute_type="int8", cpu_threads=2, num_workers=1)
+        return WhisperModel(MODEL_SIZE, device="cpu", compute_type="int8", cpu_threads=2, num_workers=1)
     except Exception as exc:
         if "mkl_malloc" in str(exc).lower() or "allocate memory" in str(exc).lower():
             raise RuntimeError("Whisper ran out of memory while loading. Close other apps and try again.") from exc
-        raise RuntimeError("Could not load the local Whisper model. Check your internet connection and retry; first use downloads about 150 MB.") from exc
+        raise RuntimeError(f"Could not load the Whisper {MODEL_SIZE} model. Check your internet connection and retry; the first use downloads the model.") from exc
 
 
 def transcribe_local(source: Path, language: str | None) -> str:
