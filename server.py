@@ -1,3 +1,4 @@
+
 from __future__ import annotations
 
 import asyncio
@@ -73,19 +74,32 @@ def download_instagram(url: str, destination: Path) -> Path:
 
 
 @lru_cache(maxsize=1)
-def get_model() -> WhisperModel:
-    # The model is downloaded once on first use, then cached on this computer.
+def get_model(model_size: str | None = None) -> WhisperModel:
+    # Cache only one model at a time to keep the hosted app within its memory limit.
+    model_size = model_size or MODEL_SIZE
     try:
-        return WhisperModel(MODEL_SIZE, device="cpu", compute_type="int8", cpu_threads=2, num_workers=1)
+        return WhisperModel(model_size, device="cpu", compute_type="int8", cpu_threads=2, num_workers=1)
     except Exception as exc:
         if "mkl_malloc" in str(exc).lower() or "allocate memory" in str(exc).lower():
             raise RuntimeError("Whisper ran out of memory while loading. Close other apps and try again.") from exc
-        raise RuntimeError(f"Could not load the Whisper {MODEL_SIZE} model. Check your internet connection and retry; the first use downloads the model.") from exc
+        raise RuntimeError(f"Could not load the Whisper {model_size} model. Check your internet connection and retry; the first use downloads the model.") from exc
 
 
 def transcribe_local(source: Path, language: str | None) -> str:
-    segments, _info = get_model().transcribe(
-        str(source), language=language, vad_filter=True, beam_size=5
+    options = {}
+    model_size = "small" if language == "hi" else MODEL_SIZE
+    if language == "hi":
+        # Guide Whisper to render Hindi speech in its native Devanagari script.
+        options["initial_prompt"] = "हिंदी भाषा में देवनागरी लिपि का उपयोग करें।"
+    try:
+        model = get_model(model_size)
+    except RuntimeError:
+        if model_size == MODEL_SIZE:
+            raise
+        logger.exception("Could not load the Whisper small model for Hindi; falling back to base")
+        model = get_model(MODEL_SIZE)
+    segments, _info = model.transcribe(
+        str(source), language=language, vad_filter=True, beam_size=5, **options
     )
     return " ".join(segment.text.strip() for segment in segments).strip()
 
