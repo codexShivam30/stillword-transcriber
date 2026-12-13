@@ -4,14 +4,14 @@ import os
 import tempfile
 from pathlib import Path
 
-# Use a smaller model in the hosted app to fit the free hosting memory limits.
-os.environ.setdefault("STILLWORD_MODEL_SIZE", "tiny")
+# Use Whisper's multilingual base model on the hosted app. It is still small
+# enough for CPU hosting and recognizes Hindi more reliably than tiny.
+os.environ.setdefault("STILLWORD_MODEL_SIZE", "base")
 
 import streamlit as st
 from fastapi import HTTPException
 
 from server import download_instagram, transcribe_local, validate_instagram_url
-
 
 st.set_page_config(page_title="Stillword · Video transcription", page_icon="📝", layout="centered")
 
@@ -22,7 +22,7 @@ source_kind = st.radio("Video source", ["Upload a video", "Instagram link"], hor
 language_names = {
     "Auto-detect": None,
     "English": "en",
-    "Hindi": "hi",
+    "हिन्दी (Hindi)": "hi",
     "Spanish": "es",
     "French": "fr",
     "German": "de",
@@ -36,6 +36,8 @@ language_names = {
 }
 language_name = st.selectbox("Language", list(language_names))
 language = language_names[language_name]
+if language == "hi":
+    st.caption("For Hindi speech, choose हिन्दी (Hindi). The transcript will favor Devanagari script.")
 
 uploaded = None
 instagram_url = ""
@@ -92,6 +94,7 @@ if transcript:
 
 st.divider()
 st.caption(
-    "Hosted free version uses Whisper tiny to fit smaller servers. Transcription runs on the server; "
+    "Hosted free version uses the multilingual Whisper base model for better Hindi recognition. "
+    "Transcription runs on the server; "
     "uploaded files are temporary and removed after each request."
 )
