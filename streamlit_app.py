@@ -13,6 +13,7 @@ from fastapi import HTTPException
 
 from server import download_instagram, transcribe_local, validate_instagram_url
 
+
 st.set_page_config(page_title="Stillword · Video transcription", page_icon="📝", layout="centered")
 
 st.title("Stillword")
@@ -37,7 +38,7 @@ language_names = {
 language_name = st.selectbox("Language", list(language_names))
 language = language_names[language_name]
 if language == "hi":
-    st.caption("For Hindi speech, choose हिन्दी (Hindi). The transcript will favor Devanagari script.")
+    st.caption("Hindi uses a stronger multilingual model. Its first run downloads about 500 MB and may take longer.")
 
 uploaded = None
 instagram_url = ""
@@ -94,7 +95,7 @@ if transcript:
 
 st.divider()
 st.caption(
-    "Hosted free version uses the multilingual Whisper base model for better Hindi recognition. "
+    "Hindi transcription uses the multilingual Whisper small model; other languages use base. "
     "Transcription runs on the server; "
     "uploaded files are temporary and removed after each request."
 )
